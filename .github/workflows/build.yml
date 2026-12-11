@@ -1,0 +1,21 @@
+name: Build Windows Setup
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          arch: win64_msvc2022_64
+      - run: cmake -S . -B build
+      - run: cmake --build build --config Release
+      - run: cmake --install build --config Release --prefix dist
+      - run: windeployqt --release dist/HorusBank.exe
+      - run: choco install innosetup --version=6.4.3 --allow-downgrade -y
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HorusBank-Setup
+          path: output/HorusBank-Setup.exe
