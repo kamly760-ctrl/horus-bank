@@ -13,8 +13,10 @@ jobs:
       - run: cmake --build build --config Release
       - run: cmake --install build --config Release --prefix dist
       - run: windeployqt --release dist/HorusBank.exe
-      - run: choco install innosetup --version=6.4.3 --allow-downgrade -y
-      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - run: choco install innosetup -y
+      - run: |
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          & $iscc.FullName installer.iss
       - uses: actions/upload-artifact@v4
         with:
           name: HorusBank-Setup
